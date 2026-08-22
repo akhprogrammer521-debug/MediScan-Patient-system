@@ -9,7 +9,7 @@ import {
   Volume2,
   RefreshCcw,
 } from "lucide-react";
-import { ttsApi } from "@/lib/api";
+import { ocrApi , ttsApi } from "@/lib/api";
 import type { DrugInfo } from "@/types/drug";
 import Button from "@/components/ui/button";
 import Image from "next/image";
@@ -35,33 +35,33 @@ export default function ScanDrugPage() {
   const url = URL.createObjectURL(file);
   setPreviewUrl(url);
 
-//   try {
-//     const res = await ocrApi.scanDrug(file);
+  try {
+    const res = await ocrApi.scanDrug(file);
 
-//     if (!res.success || !res.data) {
-//       throw new Error("OCR failed");
-//     }
+    if (!res.success || !res.data) {
+      throw new Error("OCR failed");
+    }
 
-//     setRawText(res.data.text);
+    setRawText(res.data.text);
 
-//     if (!res.data.drug) {
-//   setStep("error");
-//   setError("تم استخراج النص لكن لم يتم التعرف على الدواء.");
-//   return;
-// }
-//     setDrug(drug);
-//    router.push(`/scan/result?scanId=${res.data.scan.id}`);
+    if (!res.data.drug) {
+  setStep("error");
+  setError("تم استخراج النص لكن لم يتم التعرف على الدواء.");
+  return;
+}
+    setDrug(drug);
+   router.push(`/scan/result?scanId=${res.data.scan.id}`);
 
 
-//     setStep("done");
+    setStep("done");
 
-//   } catch (e) {
-//     console.error(e);
-//     setStep("error");
-//     setError(
-//       "حدث خطأ أثناء تحليل صورة الدواء. يرجى المحاولة بصورة أوضح."
-//     );
-//   }
+  } catch (e) {
+    console.error(e);
+    setStep("error");
+    setError(
+      "حدث خطأ أثناء تحليل صورة الدواء. يرجى المحاولة بصورة أوضح."
+    );
+  }
 };
 
 
