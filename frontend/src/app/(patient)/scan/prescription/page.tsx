@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Image as ImageIcon, Loader2, Volume2, RefreshCcw } from "lucide-react";
-import { extractTextFromImage } from "@/lib/ocr";
-import { MOCK_DRUGS } from "@/data/mockDrugs";  
+// import { MOCK_DRUGS } from "@/data/mockDrugs";  
 import type { DrugInfo } from "@/types/drug";
 import Button from "@/components/ui/button";
 import CameraCapture from "@/components/camera/CameraCapture";
@@ -29,40 +28,40 @@ export default function ScanPrescriptionPage() {
     const url = URL.createObjectURL(file);
     setPreviewUrl(url);
 
-    try {
-      const text = await extractTextFromImage(file);
-      setRawText(text);
+    // try {
+    //   const text = await extractTextFromImage(file);
+    //   setRawText(text);
 
-      const lower = text.toLowerCase();
-      const matches: DrugInfo[] = [];
+    //   const lower = text.toLowerCase();
+    //   const matches: DrugInfo[] = [];
 
-      for (const drug of MOCK_DRUGS) {
-        const candidateNames = [
-          drug.name.toLowerCase(),
-          drug.activeIngredient.toLowerCase(),
-          drug.id.toLowerCase(),
-        ];
+    //   for (const drug of MOCK_DRUGS) {
+    //     const candidateNames = [
+    //       drug.name.toLowerCase(),
+    //       drug.activeIngredient.toLowerCase(),
+    //       drug.id.toLowerCase(),
+    //     ];
 
-        if (candidateNames.some((n) => lower.includes(n))) {
-          matches.push(drug);
-        }
-      }
+    //     if (candidateNames.some((n) => lower.includes(n))) {
+    //       matches.push(drug);
+    //     }
+    //   }
 
-      if (matches.length === 0) {
-        setStep("error");
-        setError(
-          "تمت قراءة الوصفة، لكن لم يتم التعرف على أدوية ضمن قاعدة البيانات التجريبية."
-        );
-        return;
-      }
+    //   if (matches.length === 0) {
+    //     setStep("error");
+    //     setError(
+    //       "تمت قراءة الوصفة، لكن لم يتم التعرف على أدوية ضمن قاعدة البيانات التجريبية."
+    //     );
+    //     return;
+    //   }
 
-      setDetectedDrugs(matches);
-      setStep("done");
-    } catch (e) {
-      console.error(e);
-      setStep("error");
-      setError("حدث خطأ أثناء قراءة الوصفة. حاول مرة أخرى بصورة أوضح.");
-    }
+    //   setDetectedDrugs(matches);
+    //   setStep("done");
+    // } catch (e) {
+    //   console.error(e);
+    //   setStep("error");
+    //   setError("حدث خطأ أثناء قراءة الوصفة. حاول مرة أخرى بصورة أوضح.");
+    // }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
