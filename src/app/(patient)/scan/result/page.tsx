@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Pill, Mic, Repeat } from "lucide-react";
 import Button from "@/components/ui/button";
@@ -8,6 +8,14 @@ import { ocrApi } from "@/lib/api";
 import type { DrugInfo } from "@/lib/api";
 
 export default function DrugScanResultPage() {
+  return (
+    <Suspense fallback={<div className="p-6">جارٍ تحميل البيانات…</div>}>
+      <DrugScanResultContent />
+    </Suspense>
+  );
+}
+
+function DrugScanResultContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const scanId = searchParams.get("scanId");
@@ -15,23 +23,26 @@ export default function DrugScanResultPage() {
   const [drug, setDrug] = useState<DrugInfo | null>(null);
   const [loading, setLoading] = useState(true);
 
-  /* =========================
-     جلب النتيجة من الباك اند
-  ========================= */
-  useEffect(() => {
-    if (!scanId) return;
+ useEffect(() => {
+  if (!scanId) return;
 
-    ocrApi.getScanResult(Number(scanId)).then((res) => {
-      setLoading(false);
-
+  ocrApi
+    .getScanResult(Number(scanId))
+    .then((res) => {
       if (!res.success || !res.data || !res.data.drug) {
         setDrug(null);
         return;
       }
 
       setDrug(res.data.drug);
+    })
+    .catch(() => {
+      setDrug(null);
+    })
+    .finally(() => {
+      setLoading(false);
     });
-  }, [scanId]);
+}, [scanId]);
 
   if (!scanId) {
     return <div className="p-6 text-red-600">معرّف الفحص غير صالح</div>;
@@ -51,8 +62,10 @@ export default function DrugScanResultPage() {
 
   const speak = (text: string) => {
     if (!("speechSynthesis" in window)) return;
+
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = "ar-SA";
+
     window.speechSynthesis.speak(utter);
   };
 
@@ -68,7 +81,10 @@ ${drug.name}.
   `;
 
   return (
-    <div dir="rtl" className="min-h-screen p-6 flex flex-col items-center">
+    <div
+      dir="rtl"
+      className="min-h-screen p-6 flex flex-col items-center"
+    >
       <h1 className="text-2xl font-bold mb-4 flex items-center gap-2">
         <Pill />
         نتيجة تحليل الدواء
@@ -79,14 +95,23 @@ ${drug.name}.
 
         <InfoBlock label="المادة الفعالة" value={drug.composition} />
         <InfoBlock label="الاستطبابات" value={drug.indications} />
-        <InfoBlock label="مضادات الاستطباب" value={drug.contraindications} />
+        <InfoBlock
+          label="مضادات الاستطباب"
+          value={drug.contraindications}
+        />
         <InfoBlock label="الجرعة" value={drug.dosage} />
         <InfoBlock label="تحذيرات" value={drug.warnings} highlight />
         <InfoBlock label="الآثار الجانبية" value={drug.sideEffects} />
-        <InfoBlock label="التداخلات الدوائية" value={drug.interactions} />
+        <InfoBlock
+          label="التداخلات الدوائية"
+          value={drug.interactions}
+        />
         <InfoBlock label="فرط الجرعة" value={drug.overdose} />
 
-        <Button onClick={() => speak(fullDrugText)} className="w-full gap-2">
+        <Button
+          onClick={() => speak(fullDrugText)}
+          className="w-full gap-2"
+        >
           <Mic size={18} />
           الاستماع للمعلومات صوتيًا
         </Button>
@@ -113,7 +138,11 @@ function InfoBlock({
   highlight?: boolean;
 }) {
   return (
-    <div className={`p-4 rounded-xl border ${highlight ? "bg-red-50" : "bg-slate-50"}`}>
+    <div
+      className={`p-4 rounded-xl border ${
+        highlight ? "bg-red-50" : "bg-slate-50"
+      }`}
+    >
       <h3 className="text-xs font-bold mb-1">{label}</h3>
       <p>{value}</p>
     </div>
